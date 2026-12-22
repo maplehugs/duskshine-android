@@ -2,6 +2,7 @@ package com.limelight;
 
 import android.content.Context;
 import android.os.Build;
+import android.provider.Settings;
 
 import com.limelight.computers.ComputerManagerService;
 import com.limelight.nvstream.http.ComputerDetails;
@@ -12,6 +13,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 // Glue between Moonlight and the duskshine Go core (mesh + pairing).
@@ -29,6 +31,12 @@ public final class Duskshine {
 
     public static String deviceName() {
         return Build.MODEL;
+    }
+
+    // The per-app Android id survives reinstalls, so signing in again replaces this phone's old entry.
+    public static void identify(Context c) {
+        String id = Settings.Secure.getString(c.getContentResolver(), Settings.Secure.ANDROID_ID);
+        Mobile.setDevice(id == null ? "" : id, Locale.getDefault().getLanguage());
     }
 
     public static boolean loggedIn(Context c) {

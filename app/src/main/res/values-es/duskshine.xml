@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dusk_password">Contraseña</string>
+    <string name="dusk_sign_in">Iniciar sesión</string>
+    <string name="dusk_sign_up">¿No tienes cuenta? Créala en la página del servidor.</string>
+    <string name="dusk_connecting">Conectando…</string>
+</resources>

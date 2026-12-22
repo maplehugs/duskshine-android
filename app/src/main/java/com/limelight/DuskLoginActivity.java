@@ -1,7 +1,9 @@
 package com.limelight;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.method.PasswordTransformationMethod;
@@ -39,17 +41,25 @@ public class DuskLoginActivity extends Activity {
         final EditText server = field(col, "servidor", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         server.setText(Duskshine.DEFAULT_SERVER);
         final EditText email = field(col, "email", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        final EditText password = field(col, "contraseña", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        final EditText password = field(col, getString(R.string.dusk_password), InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
 
         final Button go = new Button(this);
-        go.setText("entrar");
+        go.setText(R.string.dusk_sign_in);
         col.addView(go, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         final TextView status = new TextView(this);
         status.setPadding(0, pad / 2, 0, 0);
         status.setGravity(Gravity.CENTER);
         col.addView(status);
         TextView signup = new TextView(this);
-        signup.setText("¿No tienes cuenta? Créala abriendo la dirección del servidor en el navegador.");
+        signup.setText(R.string.dusk_sign_up);
+        signup.setOnClickListener((View v) -> {
+            String url = server.getText().toString().trim().replaceAll("/+$", "") + "/signup";
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (ActivityNotFoundException ex) { // no browser, e.g. on a TV
+                status.setText(url);
+            }
+        });
         signup.setGravity(Gravity.CENTER);
         signup.setPadding(0, pad, 0, 0);
         signup.setAlpha(0.7f);
@@ -57,13 +67,14 @@ public class DuskLoginActivity extends Activity {
 
         go.setOnClickListener((View v) -> {
             go.setEnabled(false);
-            status.setText("conectando…");
+            status.setText(R.string.dusk_connecting);
             final String s = server.getText().toString().trim();
             final String e = email.getText().toString().trim();
             final String p = password.getText().toString();
             new Thread(() -> {
                 String err = null;
                 try {
+                    Duskshine.identify(this);
                     Mobile.login(Duskshine.dir(this), s, e, p, Duskshine.deviceName());
                 } catch (Exception ex) {
                     err = ex.getMessage();
