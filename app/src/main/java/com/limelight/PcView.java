@@ -80,6 +80,9 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                     // Now make the binder visible
                     managerBinder = localBinder;
 
+                    // duskshine: bring up the mesh and list the account's devices
+                    Duskshine.startSync(getApplicationContext(), localBinder);
+
                     // Start updates
                     startComputerUpdates();
 
@@ -185,6 +188,12 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        if (!Duskshine.loggedIn(this)) {
+            startActivity(new Intent(this, DuskLoginActivity.class));
+            finish();
+            return;
+        }
 
         // Assume we're in the foreground when created to avoid a race
         // between binding to CMS and onResume()
@@ -423,11 +432,18 @@ public class PcView extends Activity implements AdapterFragmentCallbacks {
                     }
                     else {
                         final String pinStr = PairingManager.generatePinString();
+                        final String pairAddr = ServerHelper.getCurrentAddressFromComputer(computer).address;
 
-                        // Spin the dialog off in a thread because it blocks
-                        Dialog.displayDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
-                                getResources().getString(R.string.pair_pairing_msg)+" "+pinStr+"\n\n"+
-                                getResources().getString(R.string.pair_pairing_help), false);
+                        if (Duskshine.isDuskshine(pairAddr)) {
+                            // duskshine: the host enters the PIN itself
+                            Duskshine.autoPin(pairAddr, pinStr);
+                        }
+                        else {
+                            // Spin the dialog off in a thread because it blocks
+                            Dialog.displayDialog(PcView.this, getResources().getString(R.string.pair_pairing_title),
+                                    getResources().getString(R.string.pair_pairing_msg)+" "+pinStr+"\n\n"+
+                                    getResources().getString(R.string.pair_pairing_help), false);
+                        }
 
                         PairingManager pm = httpConn.getPairingManager();
 

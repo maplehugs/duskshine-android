@@ -1,3 +1,26 @@
+# duskshine for Android
+
+This is a fork of Moonlight for Android with
+[duskshine](https://github.com/maplehugs/duskshine) built in. You sign
+in with your duskshine email and password, your machines appear on
+their own, and pairing happens without a PIN. Streaming is Moonlight's,
+unchanged.
+
+The changes are in `Duskshine.java` and `DuskLoginActivity.java`, plus
+small hooks in `PcView.java`. The app ID is `com.maplehugs.duskshine`,
+so it installs alongside the official Moonlight.
+
+Build:
+
+```sh
+./build-duskshine-aar.sh            # Go core -> app/libs/duskshine.aar
+./gradlew assembleNonRootDebug
+```
+
+The original Moonlight README follows.
+
+---
+
 # Moonlight Android
 
 [![CI](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml/badge.svg)](https://github.com/moonlight-stream/moonlight-android/actions/workflows/ci.yml)
