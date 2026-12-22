@@ -471,8 +471,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
                 .setBitrate(prefConfig.bitrate)
                 .setEnableSops(prefConfig.enableSops)
                 .enableLocalAudioPlayback(prefConfig.playHostAudio)
-                .setMaxPacketSize(1392)
-                .setRemoteConfiguration(StreamConfiguration.STREAM_CFG_AUTO) // NvConnection will perform LAN and VPN detection
+                // duskshine hosts sit behind a 127.x forward but are really across the internet, inside
+                // a tunnel with a 1280 MTU: stream as remote so video packets fit without fragmenting
+                .setMaxPacketSize(Duskshine.isDuskshine(host) ? 1024 : 1392)
+                .setRemoteConfiguration(Duskshine.isDuskshine(host) ? StreamConfiguration.STREAM_CFG_REMOTE
+                        : StreamConfiguration.STREAM_CFG_AUTO) // NvConnection will perform LAN and VPN detection
                 .setSupportedVideoFormats(supportedVideoFormats)
                 .setAttachedGamepadMask(gamepadMask)
                 .setClientRefreshRateX100((int)(displayRefreshRate * 100))
