@@ -4,12 +4,12 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.method.PasswordTransformationMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -36,13 +36,10 @@ public class DuskLoginActivity extends Activity {
         title.setPadding(0, 0, 0, pad);
         col.addView(title);
 
+        final EditText server = field(col, "servidor", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        server.setText(Duskshine.DEFAULT_SERVER);
         final EditText email = field(col, "email", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         final EditText password = field(col, "contraseña", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        final CheckBox create = new CheckBox(this);
-        create.setText("crear cuenta nueva");
-        col.addView(create);
-        final EditText server = field(col, "server", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        server.setText(Duskshine.DEFAULT_SERVER);
 
         final Button go = new Button(this);
         go.setText("entrar");
@@ -51,6 +48,12 @@ public class DuskLoginActivity extends Activity {
         status.setPadding(0, pad / 2, 0, 0);
         status.setGravity(Gravity.CENTER);
         col.addView(status);
+        TextView signup = new TextView(this);
+        signup.setText("¿No tienes cuenta? Créala abriendo la dirección del servidor en el navegador.");
+        signup.setGravity(Gravity.CENTER);
+        signup.setPadding(0, pad, 0, 0);
+        signup.setAlpha(0.7f);
+        col.addView(signup);
 
         go.setOnClickListener((View v) -> {
             go.setEnabled(false);
@@ -58,11 +61,10 @@ public class DuskLoginActivity extends Activity {
             final String s = server.getText().toString().trim();
             final String e = email.getText().toString().trim();
             final String p = password.getText().toString();
-            final boolean c = create.isChecked();
             new Thread(() -> {
                 String err = null;
                 try {
-                    Mobile.login(Duskshine.dir(this), s, e, p, Duskshine.deviceName(), c);
+                    Mobile.login(Duskshine.dir(this), s, e, p, Duskshine.deviceName());
                 } catch (Exception ex) {
                     err = ex.getMessage();
                 }
@@ -99,6 +101,10 @@ public class DuskLoginActivity extends Activity {
         t.setSingleLine(true);
         // keep the form visible in landscape instead of a fullscreen text box
         t.setImeOptions(EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        if ((type & InputType.TYPE_TEXT_VARIATION_PASSWORD) == InputType.TYPE_TEXT_VARIATION_PASSWORD) {
+            // setSingleLine drops the password masking, so put it back
+            t.setTransformationMethod(PasswordTransformationMethod.getInstance());
+        }
         parent.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         return t;
     }
